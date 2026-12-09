@@ -26,10 +26,21 @@ jobs:
       - name: Run unit and integration tests
         run: npx vitest run
 
-      - name: Run E2E tests (Cypress)
-        uses: cypress-io/github-action@v6
-        with:
-          start: node server.js
-          wait-on: "http://localhost:5173"
-          wait-on-timeout: 60
-          browser: chrome
+      - name: Start server and run Cypress E2E tests
+        run: |
+          node server.js > server.log 2>&1 &
+          SERVER_PID=$!
+          for i in $(seq 1 30); do
+            if curl -s http://localhost:5173 >/dev/null; then
+              echo "Server is up on http://localhost:5173"
+              break
+            fi
+            if ! kill -0 $SERVER_PID 2>/dev/null; then
+              echo "Server exited early! Log output:"
+              cat server.log
+              exit 1
+            fi
+            sleep 2
+          done
+          npx cypress run --browser chrome || (cat server.log && exit 1)
+          kill $SERVER_PID || true
