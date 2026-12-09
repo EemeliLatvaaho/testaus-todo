@@ -2,9 +2,9 @@ name: Run Tests
 
 on:
   push:
-    branches: ["main", "develop"]
+    branches: ["testing"]
   pull_request:
-    branches: ["main", "develop"]
+    branches: ["testing"]
 
 jobs:
   test:
@@ -24,23 +24,34 @@ jobs:
         run: npm ci
 
       - name: Run unit and integration tests
-        run: npx vitest run
+        run: npm test
 
       - name: Start server and run Cypress E2E tests
         run: |
           node server.js > server.log 2>&1 &
           SERVER_PID=$!
           for i in $(seq 1 30); do
-            if curl -s http://localhost:5173 >/dev/null; then
-              echo "Server is up on http://localhost:5173"
+            if curl -sf http://localhost:5173/health >/dev/null; then
+              echo "Server is ready on http://localhost:5173"
               break
             fi
             if ! kill -0 $SERVER_PID 2>/dev/null; then
-              echo "Server exited early! Log output:"
+              echo "Server stopped unexpectedly:"
               cat server.log
               exit 1
             fi
-            sleep 2
+            sleep 1
           done
-          npx cypress run --browser chrome || (cat server.log && exit 1)
+          npm run test:e2e || (cat server.log && exit 1)
           kill $SERVER_PID || true
+```[cite: 4, 5]
+
+### 2. Luo testihaara, tee merge ja pushaa GitHubiin
+
+Jos et ole vielä luonut testihaaraa tai mergennut muutoksia siihen, toimi näin PowerShellissä (oletuksena olet repositorion juuressa):
+
+```powershell
+git checkout -b testing
+git add .
+git commit -m "Configure GitHub Actions for unit and Cypress E2E tests"
+git push -u origin testing
