@@ -44,14 +44,3 @@ jobs:
           done
           npm run test:e2e || (cat server.log && exit 1)
           kill $SERVER_PID || true
-```[cite: 4, 5]
-
-### 2. Luo testihaara, tee merge ja pushaa GitHubiin
-
-Jos et ole vielä luonut testihaaraa tai mergennut muutoksia siihen, toimi näin PowerShellissä (oletuksena olet repositorion juuressa):
-
-```powershell
-git checkout -b testing
-git add .
-git commit -m "Configure GitHub Actions for unit and Cypress E2E tests"
-git push -u origin testing
