@@ -26,6 +26,10 @@ jobs:
       - name: Run unit and integration tests
         run: npx vitest run
 
-      # Jos lisäät myöhemmin E2E-testit (esim. Playwright):
-      # - name: Run E2E tests
-      #   run: npx playwright test
+      - name: Run E2E tests (Cypress)
+        uses: cypress-io/github-action@v6
+        with:
+          start: node server.js
+          wait-on: "http://localhost:5173"
+          wait-on-timeout: 60
+          browser: chrome
